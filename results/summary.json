@@ -1,0 +1,172 @@
+{
+  "counts": {
+    "recipes": 15589,
+    "only_in_second_file": 1163,
+    "popular": 646,
+    "known": 7211,
+    "known_popular": 354,
+    "found_by_rules": 306,
+    "false_alarms": 0,
+    "found_elsewhere": 292,
+    "probably_still_wrong": 46,
+    "with_waiting": 5834,
+    "with_waiting_share": 0.3745,
+    "luck_weight": 13.3151,
+    "reliable": 9861,
+    "main_dishes": 2682
+  },
+  "before": {
+    "cleaned": 13104,
+    "reliable": 8518,
+    "popular": 635,
+    "popular_removed": 626,
+    "highest_count": 997,
+    "r_time": 0.0058,
+    "r_ingredients": 0.0973,
+    "ingredients": 11.1239,
+    "ingredients_now": 9.8339,
+    "ratings_by_time": {
+      "very fast": {
+        "shown": 100.0,
+        "real": 193.0
+      },
+      "fast": {
+        "shown": 104.0,
+        "real": 205.0
+      },
+      "medium": {
+        "shown": 110.0,
+        "real": 222.0
+      },
+      "slow": {
+        "shown": 93.0,
+        "real": 189.0
+      }
+    },
+    "cell_recipes": 68,
+    "cell_stars": 4.6456,
+    "cell_really_11_to_15": 20,
+    "density_and_servings": 0.8413,
+    "top": 854,
+    "top_protein": 4.0,
+    "rest_protein": 9.0,
+    "top_servings": 6.0,
+    "rest_servings": 8.0,
+    "top_25_main_dishes": 1,
+    "top_10": [
+      "Classic White Wine Spritzer",
+      "Pumpkin Pie Spice I",
+      "Peach Bellini",
+      "Classic Ham Glaze",
+      "S'mores",
+      "Colored Sugar",
+      "Broiler S'mores",
+      "Peach Cosmo",
+      "Simple Cranberry Spinach Salad",
+      "Baby Guinness"
+    ]
+  },
+  "filter": [
+    {
+      "real": "1 to 9",
+      "recipes": 2177,
+      "removed": 2175
+    },
+    {
+      "real": "10 to 99",
+      "recipes": 2733,
+      "removed": 0
+    },
+    {
+      "real": "100 to 999",
+      "recipes": 1947,
+      "removed": 0
+    },
+    {
+      "real": "1,000 to 9,999",
+      "recipes": 345,
+      "removed": 345
+    },
+    {
+      "real": "10,000 and more",
+      "recipes": 9,
+      "removed": 0
+    }
+  ],
+  "again": {
+    "r_time": 0.0573,
+    "r_work": -0.0079,
+    "r_ingredients": 0.0752,
+    "cell_recipes": 33,
+    "cell_stars": 4.6485,
+    "cell_low": 4.5535,
+    "cell_high": 4.7435,
+    "protein_quick": 6.0,
+    "protein_other": 10.0
+  },
+  "counted_by_hand": {
+    "recipes": 150,
+    "right_now": 147,
+    "right_in_group_project": 41
+  },
+  "effects": {
+    "quick": {
+      "stars": -0.003,
+      "low": -0.0283,
+      "high": 0.0223,
+      "recipes": 398,
+      "others": 2284
+    },
+    "simple": {
+      "stars": -0.0634,
+      "low": -0.0821,
+      "high": -0.0446,
+      "recipes": 1281,
+      "others": 1401
+    },
+    "both": {
+      "stars": -0.0161,
+      "low": -0.0444,
+      "high": 0.0122,
+      "recipes": 285,
+      "others": 2397
+    },
+    "waits": {
+      "stars": 0.0715,
+      "low": 0.0511,
+      "high": 0.092,
+      "recipes": 710,
+      "others": 1972
+    },
+    "model": {
+      "twice the time": {
+        "stars": -0.0087,
+        "low": -0.0166,
+        "high": -0.0008
+      },
+      "five more ingredients": {
+        "stars": 0.0492,
+        "low": 0.0382,
+        "high": 0.0602
+      },
+      "waiting": {
+        "stars": 0.0701,
+        "low": 0.0478,
+        "high": 0.0923
+      },
+      "explained": 0.0448
+    }
+  },
+  "other_limits": {
+    "tried": 144,
+    "quick_low": -0.0632,
+    "quick_high": 0.0144,
+    "simple_low": -0.0797,
+    "simple_high": -0.016
+  },
+  "dinners": {
+    "quick_and_simple": 285,
+    "proven": 20,
+    "proven_that_we_removed": 20
+  }
+}

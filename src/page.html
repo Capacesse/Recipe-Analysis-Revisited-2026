@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick, simple and good? A second look at our recipe analysis</title>
+<meta property="og:title" content="Quick, simple and good? A second look at our recipe analysis">
+<meta property="og:image" content="https://capacesse.github.io/Recipe-Analysis-Revisited-2026/card.png">
+<meta name="description" content="Our group project threw out the most popular recipes by mistake. What was wrong, what held up, and 2,682 dinners to search.">
+<style>
+/* Fonts: Zilla Slab, Copyright 2017, The Mozilla Foundation. Kalam, Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
+   Both under the SIL Open Font License, Version 1.1: https://openfontlicense.org */
+{{fonts}}
+:root {
+  color-scheme: light;
+  --text: #14213d;
+  --quiet: #55627a;
+  --ink: #1d4fc4;
+  --red: #d3322a;
+  --rule: #bcd5ea;
+  --tint: #eaf2f9;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--text); font: 400 1.1875rem/1.5 "Zilla Slab", Rockwell, "Roboto Slab", serif; font-variant-numeric: lining-nums; }
+h1, h2, h3 { font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem); }
+h2 { font-size: clamp(1.6rem, 1.3rem + 1.3vw, 2.1rem); margin-bottom: .8rem; }
+p { margin: 0 0 1rem; }
+a { color: var(--ink); text-underline-offset: .15em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.wide { max-width: 70rem; margin: 0 auto; padding: 0 1.25rem; }
+.text { max-width: 42rem; margin: 0 auto; padding: 0 1.25rem; }
+section.text { padding-top: 4rem; }
+.small { font-size: 1rem; color: var(--quiet); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The one loud thing on the page: a recipe card on a tablecloth, with corrections in ink */
+.cloth {
+  background:
+    linear-gradient(90deg, rgb(211 50 42 / .4) 50%, transparent 50%) 0 0 / 3.5rem 3.5rem,
+    linear-gradient(rgb(211 50 42 / .4) 50%, transparent 50%) 0 0 / 3.5rem 3.5rem,
+    #fff;
+}
+.start { display: grid; }
+.start .words { padding: 2.5rem 1.25rem 2rem; }
+.start .words p { margin: 1.25rem 0 0; }
+.start .cloth { display: grid; place-items: center; padding: 2.5rem 1rem 3rem; }
+@media (min-width: 58rem) {
+  .start { grid-template-columns: 1fr 1fr; min-height: 34rem; }
+  .start .words { padding: 4rem 3rem 4rem max(1.25rem, calc(50vw - 35rem)); align-self: center; }
+}
+.card { --line: 2.5rem; width: min(100%, 25rem); background: repeating-linear-gradient(#fff 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)); box-shadow: 0 1px 1px rgb(60 10 8 / .3), 0 10px 22px rgb(60 10 8 / .28); transform: rotate(-1.6deg); padding: 0 1.25rem calc(var(--line) - 4px); }
+.card h2 { display: flex; align-items: flex-end; height: calc(var(--line) * 2); font-size: 1.6rem; margin: 0 -1.25rem; padding: 0 1.25rem .5rem; background: #fff; border-bottom: 2px solid var(--red); }
+.card dl { margin: 0; }
+.card dl div { display: flex; justify-content: space-between; align-items: baseline; height: var(--line); line-height: calc(var(--line) * 1.25); }
+.card dt, .card dd { margin: 0; }
+.card dd { font-weight: 600; }
+.card .note { margin: 0; line-height: var(--line); padding-top: .4rem; margin-bottom: -.4rem; min-height: calc(var(--line) * 2); }
+del { text-decoration: line-through var(--red) 2px; color: var(--quiet); font-weight: 400; }
+ins, .ink { font-family: Kalam, "Segoe Print", cursive; color: var(--ink); text-decoration: none; font-weight: 400; }
+.card ins { font-size: 1.7rem; line-height: 1; margin-left: .35rem; }
+.card .ink { font-size: 1.2rem; }
+
+figure { margin: 1.75rem 0; }
+figcaption { font-weight: 600; margin-bottom: .75rem; }
+.bars { list-style: none; margin: 0; padding: 0; }
+.bars li { display: grid; grid-template-columns: 8.6rem 1fr; gap: .75rem; align-items: center; min-height: 2.6rem; }
+.bars .bar { display: flex; align-items: center; gap: .5rem; }
+.bars i { display: block; height: 1.4rem; min-width: 3px; background: #9db4c9; border-radius: 0 4px 4px 0; flex: none; }
+.bars .planned i { background: #dde6ee; }
+.bars .mistake i { background: var(--red); }
+.bars li > span:first-child { line-height: 1.2; }
+.bars .bar span { font-size: 1rem; line-height: 1.15; }
+.bars strong { display: block; font-weight: 600; }
+
+.try { border-top: 2px solid var(--red); border-bottom: 1px solid var(--rule); padding: 1.1rem 0 1.25rem; margin: 1.5rem 0; }
+.try label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-weight: 600; }
+input[type=range] { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--ink); }
+.ruler { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; margin: .5rem 0 .9rem; padding: 0; list-style: none; text-align: center; font-size: clamp(.85rem, .6rem + 1vw, 1.1rem); }
+.ruler li { padding: .55rem 0; border: 2px solid transparent; }
+.ruler .can { background: var(--tint); font-weight: 600; }
+.ruler .cannot { color: #5c677a; text-decoration: line-through; }
+.ruler .shown { border-color: var(--red); }
+.try output { display: block; min-height: 3em; }
+
+.fixes { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 2px solid var(--red); }
+.fixes li { padding: 1rem 0 1.05rem; border-bottom: 1px solid var(--rule); }
+.fixes h3 { font-size: 1.1875rem; margin-bottom: .35rem; line-height: 1.4; }
+.fixes h3 ins { font-size: 1.35rem; line-height: 1; margin-left: .2rem; }
+.fixes p { margin: 0; }
+
+.verdicts { width: 100%; border-collapse: collapse; border-top: 2px solid var(--red); }
+.verdicts th, .verdicts td { text-align: left; vertical-align: top; padding: .9rem 0; border-bottom: 1px solid var(--rule); }
+.verdicts th { font-weight: 600; padding-right: 1.25rem; }
+.verdicts th span { display: block; font-weight: 400; color: var(--quiet); font-size: 1.0625rem; margin-top: .15rem; }
+.verdicts td { font: 400 1.45rem/1.3 Kalam, "Segoe Print", cursive; color: var(--ink); white-space: nowrap; width: 4.5rem; }
+.verdicts .fell td { color: var(--red); }
+
+
+.effects .row { display: grid; grid-template-columns: 10.5rem 1fr; align-items: center; min-height: 3.6rem; }
+.effects .row > span { line-height: 1.2; padding: .5rem .75rem .5rem 0; }
+.effects .row small { display: block; color: var(--quiet); font-size: 1rem; }
+.effects .lane { position: relative; height: 100%; min-height: 3.6rem; background: linear-gradient(var(--text), var(--text)) 50% 0 / 1px 100% no-repeat, linear-gradient(90deg, transparent 16.667%, var(--tint) 16.667% 83.333%, transparent 83.333%); }
+.effects .range { position: absolute; top: 50%; height: 2px; background: var(--ink); }
+.effects .dot { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6px 0 0 -6.5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+.effects .axis { display: grid; grid-template-columns: 10.5rem 1fr; font-size: 1rem; color: var(--quiet); }
+.effects .axis div { position: relative; height: 1.6rem; }
+.effects .axis b { position: absolute; transform: translateX(-50%); font-weight: 400; white-space: nowrap; }
+@media (max-width: 30rem) {
+  .bars li { grid-template-columns: 6.4rem 1fr; }
+  .effects .row, .effects .axis { grid-template-columns: 7.6rem 1fr; }
+}
+
+.controls { display: grid; gap: 1.1rem 2rem; margin: 1.5rem 0; }
+@media (min-width: 40rem) { .controls { grid-template-columns: 1fr 1fr 1fr; } }
+.controls label, .controls legend { font-weight: 600; display: flex; justify-content: space-between; gap: 1rem; padding: 0; }
+.controls fieldset { border: 0; margin: 0; padding: 0; }
+.choice { display: flex; margin-top: .45rem; }
+.choice label { flex: 1; display: block; text-align: center; font-weight: 400; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; }
+.choice span { display: block; padding: .45rem .3rem; border: 1px solid var(--ink); margin-left: -1px; color: var(--ink); }
+.choice label:first-of-type span { border-radius: 4px 0 0 4px; margin-left: 0; }
+.choice label:last-of-type span { border-radius: 0 4px 4px 0; }
+.choice input:checked + span { background: var(--ink); color: #fff; }
+.choice input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.dinners { width: 100%; border-collapse: collapse; border-top: 2px solid var(--red); }
+.dinners th, .dinners td { text-align: right; padding: .6rem 0 .6rem .75rem; border-bottom: 1px solid var(--rule); font-variant-numeric: lining-nums tabular-nums; vertical-align: top; }
+.dinners th { font-weight: 400; color: var(--quiet); font-size: 1rem; vertical-align: bottom; }
+.dinners th:first-child, .dinners td:first-child { text-align: left; padding-left: 0; }
+.dinners small { display: block; font-size: 1rem; color: var(--quiet); }
+@media (max-width: 34rem) { .dinners .protein { display: none; } }
+button { font: inherit; color: #fff; background: var(--ink); border: 0; border-radius: 4px; padding: .6rem 1.1rem; margin-top: 1.25rem; cursor: pointer; }
+button[hidden] { display: none; }
+footer { margin-top: 5rem; padding: 2.5rem 0 3rem; background: var(--tint); }
+footer h2 { font-size: 1.35rem; }
+</style>
+</head>
+<body>
+<main>
+<div class="start">
+  <div class="words">
+    <h1>Chicken Marsala has {{marsala_real}} ratings. Our data said {{marsala_shown}}, so we threw it out.</h1>
+    <p>In April 2026, five of us searched {{group_recipes}} recipes for a data course at NUS in Singapore: which ones are good, quick and simple? Eight months later, I went back to that project with Claude to see if it holds up. Three of our seven conclusions did.</p>
+  </div>
+  <div class="cloth">
+    <div class="card">
+      <h2>Chicken Marsala</h2>
+      <dl>
+        <div><dt>Stars</dt><dd>{{marsala_stars}}</dd></div>
+        <div><dt>Ratings</dt><dd><span class="hidden">In our data: </span><del>{{marsala_shown}}</del><span class="hidden">. In reality: </span><ins>{{marsala_real}}</ins></dd></div>
+        <div><dt>Ready in</dt><dd>{{marsala_minutes}} minutes</dd></div>
+        <div><dt>Ingredients</dt><dd>{{marsala_ingredients}}</dd></div>
+      </dl>
+      <p class="note ink">We removed this one: “fewer than 10 ratings”. Oops.</p>
+    </div>
+  </div>
+</div>
+
+<section class="text">
+  <h2>Our filter removed the most popular recipes</h2>
+  <p>We only used recipes with at least 10 ratings, so that one enthusiastic cook couldn’t decide the result. But the website writes {{marsala_real}} with a comma, and an update of the data lost everything after it. So {{marsala_real}} ratings turned into {{marsala_shown}}, and 20,938 into 20. That way, the filter removed {{popular_removed}} of our {{popular_in_group}} recipes with 1,000 ratings or more.</p>
+  <p>We could have known. Our report even said that large counts are cut, but we didn’t see what that does to our filter. And the highest count in our own table was {{highest_count}}, on a site where a lasagna has more than 20,000.</p>
+  <figure>
+    <figcaption>What the filter did, by real number of ratings</figcaption>
+    <ul class="bars">{{filter_bars}}</ul>
+    <p class="small">{{known}} recipes for which the full count is known.</p>
+  </figure>
+</section>
+
+<section class="text">
+  <h2>An impossible average gives a wrong count away</h2>
+  <p>People give whole stars. Six ratings can average 4.5, or 4.67, which the site shows as 4.7. But they can never average 4.6, the number next to Chicken Marsala. So the count of 6 must be wrong.</p>
+  <div class="try">
+    <label for="ratings"><span>Number of ratings</span><span id="ratings-now">6</span></label>
+    <input type="range" id="ratings" min="1" max="12" value="6">
+    <ul class="ruler" id="ruler" aria-label="Averages from 4.0 to 5.0"></ul>
+    <output id="verdict" for="ratings"></output>
+  </div>
+  <p>This rule, and a second one (you can’t write a review without giving a rating), find {{found_by_rules}} of the {{known_popular}} recipes that are known to have a cut count. There is no false alarm. The real counts come from the first version of the data, which is still in its author’s public repository. Together, rules and old version bring back {{popular}} recipes.</p>
+</section>
+
+<section class="text">
+  <h2>What else was lacking</h2>
+  <ul class="fixes">
+    <li><h3>Ingredients per recipe: <del>{{ingredients_before}}</del> <ins>{{ingredients_now}}</ins></h3>
+      <p>We split the text at every comma, so “1 cup butter, softened” became two ingredients. In {{hand}} recipes counted by hand, we had the right number {{hand_before}} times. Now it’s {{hand_now}}.</p></li>
+    <li><h3>Homemade wine: <del>42 days of cooking</del> <ins>5 minutes of work</ins></h3>
+      <p>Our report said that the total time leaves out waiting. In fact, {{waiting_share}} of the recipes include it.</p></li>
+    <li><h3>Our measure of nutrition: <del>nutrient density</del> <ins>number of servings</ins></h3>
+      <p>The values were already per serving, and we divided them by the servings again. So a recipe for two looked healthier than the same recipe for eight. Pure butter would have got a top mark, too.</p></li>
+    <li><h3>Recipes: <del>14,426</del> <ins>{{recipes}}</ins></h3>
+      <p>When we joined the two files, {{lost}} recipes got lost, and nothing told us.</p></li>
+    <li><h3>Our best recipe: <del>White Wine Spritzer</del> <ins>see below</ins></h3>
+      <p>Our score rewarded speed and few ingredients so much that there was only one main dish in its top 25.</p></li>
+  </ul>
+</section>
+
+<section class="text">
+  <h2>What became of our seven conclusions</h2>
+  <table class="verdicts">
+    <thead class="hidden"><tr><th scope="col">What we said</th><th scope="col">Checked again</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Time has nothing to do with the rating.<span>The correlation is still close to zero.</span></th><td>held</td></tr>
+      <tr><th scope="row">Ratings rise with the number of ingredients, but only a little.<span>For main dishes, five more ingredients come with {{five_more}} more stars.</span></th><td>held</td></tr>
+      <tr><th scope="row">Recipes that take a medium time get the most ratings.<span>But the lead is small: {{medium}} on average with repaired counts, against {{others_low}} to {{others_high}} in the other groups.</span></th><td>held</td></tr>
+      <tr class="fell"><th scope="row">Shorter recipes are rated higher.<span>We read that from a chart with many dots in one corner, and against our own numbers. Many dots only mean many recipes.</span></th><td>fell</td></tr>
+      <tr class="fell"><th scope="row">The best group takes 15 minutes at most and has 11 to 15 ingredients.<span>Only {{cell_really}} of the {{cell_before}} recipes in it really have that many. Counted properly, there are {{cell_now}}, too few to tell.</span></th><td>fell</td></tr>
+      <tr class="fell"><th scope="row">Quick and simple recipes are nutritious, too.<span>Our top recipes typically have {{top_protein}} g of protein per serving, the others {{rest_protein}} g.</span></th><td>fell</td></tr>
+      <tr class="fell"><th scope="row">Our score finds the recipes that are worth cooking.<span>It put drinks, coloured sugar and ham glaze on top.</span></th><td>fell</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="text">
+  <h2>A quick dinner is rated just as well</h2>
+  <p>Back to the question, now with {{main_dishes}} main dishes. Being ready in 30 minutes makes no measurable difference. Keeping to 10 ingredients comes with {{simple_cost}} fewer stars, which is less than the smallest step that the website shows.</p>
+  <figure class="effects">
+    <figcaption>Difference in stars, compared with all other main dishes</figcaption>
+    {{effect_rows}}
+    <div class="axis"><span></span><div><b style="left:16.667%">−0.1</b><b style="left:50%">0</b><b style="left:83.333%">+0.1</b></div></div>
+    <p class="small">Dot: average difference. Line: 95% interval. Tinted: less than 0.1 stars, the smallest step on the website.</p>
+  </figure>
+  <p>What comes with better ratings is patience: main dishes that marinate, chill or rest have {{waits_gain}} more stars. That is a difference between recipes, not proof that waiting improves them.</p>
+  <p>Does the answer depend on where I drew the lines? I tried {{tried}} other combinations of limits. Speed and simplicity never made a difference of 0.1 stars.</p>
+</section>
+
+<section class="text" id="dinner">
+  <h2>Find a dinner</h2>
+  <p>{{main_dishes}} main dishes, best first. With few ratings, an average is partly luck, so the order pulls it towards the middle: with 13 ratings by half, with 1,000 hardly at all.</p>
+  <div class="controls">
+    <div><label for="minutes"><span>Ready in</span><span id="minutes-now"></span></label><input type="range" id="minutes" min="10" max="125" step="5" value="30"></div>
+    <div><label for="ingredients"><span>Ingredients</span><span id="ingredients-now"></span></label><input type="range" id="ingredients" min="3" max="21" value="10"></div>
+    <fieldset><legend>Ratings, at least</legend><div class="choice">
+      <label><input type="radio" name="least" value="10"><span>10</span></label><label><input type="radio" name="least" value="100"><span>100</span></label><label><input type="radio" name="least" value="1000" checked><span>1,000</span></label>
+    </div></fieldset>
+  </div>
+  <p id="found" aria-live="polite"></p>
+  <table class="dinners">
+    <thead><tr><th scope="col">Dish</th><th scope="col">Stars</th><th scope="col">Min</th><th scope="col">Ingre&shy;dients</th><th scope="col" class="protein">Protein</th></tr></thead>
+    <tbody id="list"></tbody>
+  </table>
+  <button type="button" id="more">Show more</button>
+</section>
+</main>
+
+<footer><div class="text">
+  <h2>About this page</h2>
+  <p>The group project was by Sheryl, Jamie, Sanjana, Roy and me, Julius Ng. I made its heat map. The mistakes were ours together. The second look was my idea. Claude did the checking and wrote the code at my request.</p>
+  <p>The code, the tests and the group’s version are in <a href="https://github.com/Capacesse/Recipe-Analysis-Revisited-2026">the repository</a>.</p>
+  <p class="small">A main dish here has 250 to 1,200 kcal and at least 20 g of protein per serving. In a sample of 120, that was right for 117. The data doesn’t know vitamins, fibre or salt, so it can’t say which dinner is healthy.</p>
+  <p class="small">Data: <a href="https://github.com/owlzyseyes/tastyR">tastyR</a> by Brian Mubia (CC0), collected from Allrecipes in July 2025, and published by <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2025/2025-09-16">TidyTuesday</a>. This page is not connected with Allrecipes. The names link to the recipes there. Fonts: Zilla Slab and Kalam (SIL Open Font License).</p>
+</div></footer>
+
+<script>
+const DINNERS = {{dinners}};  // name, address, stars, ratings, real count known?, minutes, ingredients, protein, in order of fair stars
+const $ = id => document.getElementById(id);
+const number = n => n.toLocaleString("en-US");
+
+// Which averages can n ratings have? Whole stars only, shown with one decimal like on the website.
+const possible = (average, n) => Math.abs(Math.round(average * n) / n - average) <= 0.05 + 1e-9;
+function ruler() {
+  const n = +$("ratings").value;
+  $("ratings-now").textContent = n;
+  $("ruler").replaceChildren(...Array.from({length: 11}, (_, i) => {
+    const average = (40 + i) / 10, box = document.createElement("li");
+    box.textContent = average.toFixed(1);
+    box.className = (possible(average, n) ? "can" : "cannot") + (average === 4.6 ? " shown" : "");
+    return box;
+  }));
+  const stars = Math.round(4.6 * n), some = n === 1 ? "one rating" : n + " ratings";
+  $("verdict").textContent = possible(4.6, n)
+    ? `With ${some}, 4.6 is possible: ${stars} stars in total make ${(stars / n).toFixed(2)}.`
+    : `With ${some}, 4.6 is impossible. The struck-out averages can’t happen.`;
+}
+$("ratings").addEventListener("input", ruler);
+ruler();
+
+let shown = 15;
+function list() {
+  const minutes = +$("minutes").value, ingredients = +$("ingredients").value, least = +document.querySelector("[name=least]:checked").value;
+  $("minutes-now").textContent = minutes > 120 ? "any time" : `${minutes} min`;
+  $("ingredients-now").textContent = ingredients > 20 ? "any number" : `up to ${ingredients}`;
+  const found = DINNERS.filter(d => (minutes > 120 || d[5] <= minutes) && (ingredients > 20 || d[6] <= ingredients) && d[3] >= least);
+  $("found").textContent = found.length ? `${number(found.length)} ${found.length === 1 ? "dish" : "dishes"}` : "No dish fits. Allow more time, more ingredients or fewer ratings.";
+  $("list").replaceChildren(...found.slice(0, shown).map(([name, address, stars, ratings, exact, time, count, protein]) => {
+    const row = document.createElement("tr"), first = document.createElement("td"), link = document.createElement("a"), small = document.createElement("small");
+    link.href = "https://www.allrecipes.com/" + address;
+    link.textContent = name;
+    small.textContent = exact ? `${number(ratings)} ratings` : `${number(ratings)}+ ratings`;
+    first.append(link, small);
+    row.append(first, ...[stars.toFixed(1), time, count, protein + " g"].map(text => Object.assign(document.createElement("td"), {textContent: text})));
+    row.lastChild.className = "protein";
+    return row;
+  }));
+  $("more").hidden = found.length <= shown;
+}
+document.querySelector(".controls").addEventListener("input", () => { shown = 15; list(); });
+$("more").addEventListener("click", () => { shown += 30; list(); });
+list();
+</script>
+</body>
+</html>
